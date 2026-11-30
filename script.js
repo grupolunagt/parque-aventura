@@ -175,6 +175,10 @@ function closeTutorial() {
  * En la última pantalla se
  * activa la realidad aumentada.
  */
+f
+/**
+ * Avanza una pantalla del tutorial.
+ */
 function nextTutorialScreen() {
 
   if (
@@ -188,29 +192,56 @@ function nextTutorialScreen() {
 
   }
 
+}
+
+
+/* =========================================================
+   ACTIVACIÓN DE REALIDAD AUMENTADA
+========================================================= */
+
 startARButton?.addEventListener(
   "click",
-  () => {
+  (event) => {
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (
+      typeof viewer.activateAR !== "function" ||
+      !viewer.canActivateAR
+    ) {
+
+      console.warn("AR no está disponible.");
+
+      window.alert(
+        "La realidad aumentada no está disponible en este dispositivo o navegador."
+      );
+
+      return;
+
+    }
 
     closeTutorial();
 
-    window.setTimeout(() => {
+    viewer.activateAR().catch((error) => {
 
-      if (
-        typeof viewer.activateAR ===
-        "function"
-      ) {
+      console.error(
+        "Error al iniciar realidad aumentada:",
+        error
+      );
 
-        viewer.activateAR();
+      openTutorial();
 
-      }
+      currentTutorialScreen =
+        totalTutorialScreens - 1;
 
-    }, 150);
+      updateTutorial();
+
+    });
 
   }
 );
 
-}
 
 
 /* =========================================================
